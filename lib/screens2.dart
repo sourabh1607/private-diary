@@ -600,7 +600,7 @@ class _SettingsTabState extends State<SettingsTab> {
         const AboutListTile(
           icon: Icon(Icons.book),
           applicationName: 'Private Diary',
-          applicationVersion: '1.1.0',
+          applicationVersion: '1.2.0',
           aboutBoxChildren: [
             Text(
               'No ads. No analytics. No sign-in, and the app has no '

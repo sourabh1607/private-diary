@@ -5,12 +5,14 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'emoji_text.dart';
 import 'models.dart';
 
 /// While a system picker / share sheet / biometric prompt is open the app
@@ -190,23 +192,136 @@ Future<void> restoreAttachmentFiles(Map<String, List<int>> attachments) async {
 
 // ---- PDF export ----
 
-Future<Uint8List> buildPdfBytes(List<Entry> entries) async {
-  final dir = await docsDir();
+/// Fonts embedded in the PDF. Without these, package:pdf falls back to
+/// Helvetica (WinAnsi), which has no emoji or Devanagari glyphs and
+/// renders them as boxed-X tofu. All fonts are SIL OFL 1.1; license
+/// texts live next to the font files in assets/fonts/.
+class _PdfFonts {
+  _PdfFonts(this.regular, this.bold, this.italic, this.boldItalic,
+      this.emoji, this.devanagari, this.devanagariBold);
+  final pw.Font regular;
+  final pw.Font bold;
+  final pw.Font italic;
+  final pw.Font boldItalic;
+  final pw.Font emoji;
+  final pw.Font devanagari;
+  final pw.Font devanagariBold;
+
+  pw.ThemeData get theme => pw.ThemeData.withFont(
+        base: regular,
+        bold: bold,
+        italic: italic,
+        boldItalic: boldItalic,
+        fontFallback: [emoji, devanagari],
+      );
+}
+
+_PdfFonts? _pdfFontsCache;
+
+Future<_PdfFonts> _loadPdfFonts() async {
+  if (_pdfFontsCache != null) return _pdfFontsCache!;
+  Future<pw.Font> load(String name) async =>
+      pw.Font.ttf(await rootBundle.load('assets/fonts/$name'));
+  return _pdfFontsCache = _PdfFonts(
+    await load('NotoSans-Regular.ttf'),
+    await load('NotoSans-Bold.ttf'),
+    await load('NotoSans-Italic.ttf'),
+    await load('NotoSans-BoldItalic.ttf'),
+    await load('NotoEmoji-Regular.ttf'),
+    await load('NotoSansDevanagari-Regular.ttf'),
+    await load('NotoSansDevanagari-Bold.ttf'),
+  );
+}
+
+/// RichText where emoji clusters use the emoji font and Devanagari runs
+/// use the Devanagari font, preserving [style]'s size/weight/colour.
+/// Noto Emoji (monochrome) has no glyphs for skin-tone modifiers, the
+/// keycap combiner, or ZWJ ligatures — rendering them gives tofu boxes.
+/// Drop those code points for display; the base emoji still shows.
+/// Devanagari: package:pdf does no complex-text shaping, so move the
+/// i-matra (U+093F) before its consonant, where it is drawn.
+String _pdfDisplayText(PdfTextSegment seg) {
+  final runes = seg.text.runes.toList();
+  if (seg.kind == PdfTextKind.emoji) {
+    return String.fromCharCodes(runes.where((r) =>
+        !(r >= 0x1F3FB && r <= 0x1F3FF) && // skin tones
+        r != 0xFE0F && // variation selector
+        r != 0x20E3 && // keycap combiner
+        r != 0x200D)); // ZWJ (components render side by side)
+  }
+  if (seg.kind == PdfTextKind.devanagari) {
+    final out = <int>[];
+    for (final r in runes) {
+      if (r == 0x093F && out.isNotEmpty) {
+        final consonant = out.removeLast();
+        out.add(r);
+        out.add(consonant);
+      } else {
+        out.add(r);
+      }
+    }
+    return String.fromCharCodes(out);
+  }
+  return seg.text;
+}
+
+pw.Widget _pdfRich(String text, pw.TextStyle style, _PdfFonts fonts) {
+  final bold = style.fontWeight == pw.FontWeight.bold;
+  return pw.RichText(
+    text: pw.TextSpan(
+      style: style,
+      children: [
+        for (final seg in splitPdfText(text))
+          pw.TextSpan(
+            text: _pdfDisplayText(seg),
+            style: switch (seg.kind) {
+              PdfTextKind.emoji => style.copyWith(font: fonts.emoji),
+              PdfTextKind.devanagari => style.copyWith(
+                  font: bold ? fonts.devanagariBold : fonts.devanagari),
+              PdfTextKind.normal => style,
+            },
+          ),
+      ],
+    ),
+  );
+}
+
+Future<Uint8List> buildPdfBytes(List<Entry> entries,
+    {Directory? docsDirectory}) async {
+  final dir = docsDirectory ?? await docsDir();
+  final fonts = await _loadPdfFonts();
   final doc = pw.Document(title: 'Private Diary');
   final sorted = [...entries]..sort((a, b) => a.date.compareTo(b.date));
 
   for (final e in sorted) {
+    final meta = [
+      fmtDateTime(e.date),
+      if (e.mood.isNotEmpty) e.mood,
+      if (e.tags.isNotEmpty) e.tags.join(', '),
+    ].join('   ·   ');
     final widgets = <pw.Widget>[
       pw.Text(
+        'PRIVATE DIARY',
+        style: pw.TextStyle(
+          fontSize: 8.5,
+          letterSpacing: 2.2,
+          color: PdfColors.grey600,
+          fontWeight: pw.FontWeight.bold,
+        ),
+      ),
+      pw.SizedBox(height: 14),
+      _pdfRich(
         e.title.isEmpty ? 'Untitled' : e.title,
-        style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold),
+        pw.TextStyle(fontSize: 26, fontWeight: pw.FontWeight.bold, height: 1.15),
+        fonts,
       ),
-      pw.SizedBox(height: 4),
-      pw.Text(
-        '${fmtDateTime(e.date)}${e.tags.isEmpty ? '' : '   ·   ${e.tags.join(', ')}'}',
-        style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+      pw.SizedBox(height: 6),
+      _pdfRich(
+        meta,
+        const pw.TextStyle(fontSize: 10.5, color: PdfColors.grey700),
+        fonts,
       ),
-      pw.Divider(height: 18, color: PdfColors.grey400),
+      pw.Divider(height: 26, thickness: 0.8, color: PdfColors.grey400),
     ];
     for (final block in e.blocks) {
       if (block.isImage) {
@@ -216,11 +331,21 @@ Future<Uint8List> buildPdfBytes(List<Entry> entries) async {
         if (f != null && await f.exists()) {
           widgets.add(
             pw.Padding(
-              padding: const pw.EdgeInsets.symmetric(vertical: 8),
-              child: pw.Image(
-                pw.MemoryImage(await f.readAsBytes()),
-                fit: pw.BoxFit.contain,
-                height: 320,
+              padding: const pw.EdgeInsets.only(top: 6, bottom: 14),
+              child: pw.Center(
+                child: pw.ClipRRect(
+                  horizontalRadius: 8,
+                  verticalRadius: 8,
+                  child: pw.Image(
+                    pw.MemoryImage(await f.readAsBytes()),
+                    // Full content width (A4 595pt - 2x48pt margins),
+                    // aspect preserved, capped so a tall portrait photo
+                    // cannot swallow the whole page.
+                    width: 499,
+                    height: 430,
+                    fit: pw.BoxFit.contain,
+                  ),
+                ),
               ),
             ),
           );
@@ -235,36 +360,50 @@ Future<Uint8List> buildPdfBytes(List<Entry> entries) async {
       } else if (block.text.trim().isNotEmpty) {
         final style = switch (block.style) {
           'heading' => pw.TextStyle(
-            fontSize: 16,
+            fontSize: 17,
+            height: 1.3,
             fontWeight: pw.FontWeight.bold,
             fontStyle: block.italic ? pw.FontStyle.italic : pw.FontStyle.normal,
           ),
           'quote' => const pw.TextStyle(
-            fontSize: 12,
+            fontSize: 12.5,
+            height: 1.55,
             fontStyle: pw.FontStyle.italic,
             color: PdfColors.grey800,
           ),
           _ => pw.TextStyle(
-            fontSize: 12,
-            height: 1.45,
+            fontSize: 12.5,
+            height: 1.55,
             fontWeight: block.bold ? pw.FontWeight.bold : pw.FontWeight.normal,
             fontStyle: block.italic ? pw.FontStyle.italic : pw.FontStyle.normal,
           ),
         };
+        final text = _pdfRich(block.text.trim(), style, fonts);
         widgets.add(
-          pw.Padding(
-            padding: block.style == 'quote'
-                ? const pw.EdgeInsets.only(left: 14, top: 4, bottom: 8)
-                : const pw.EdgeInsets.only(bottom: 8),
-            child: pw.Text(block.text.trim(), style: style),
-          ),
+          block.style == 'quote'
+              ? pw.Container(
+                  margin: const pw.EdgeInsets.only(top: 4, bottom: 12),
+                  padding: const pw.EdgeInsets.only(left: 14, top: 2, bottom: 2),
+                  decoration: const pw.BoxDecoration(
+                    border: pw.Border(
+                      left: pw.BorderSide(width: 2.5, color: PdfColors.grey400),
+                    ),
+                  ),
+                  child: text,
+                )
+              : pw.Padding(
+                  padding: pw.EdgeInsets.only(
+                      top: block.style == 'heading' ? 10 : 0, bottom: 10),
+                  child: text,
+                ),
         );
       }
     }
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(42),
+        margin: const pw.EdgeInsets.fromLTRB(48, 48, 48, 54),
+        theme: fonts.theme,
         footer: (ctx) => pw.Align(
           alignment: pw.Alignment.center,
           child: pw.Text(
@@ -278,7 +417,10 @@ Future<Uint8List> buildPdfBytes(List<Entry> entries) async {
   }
   if (sorted.isEmpty) {
     doc.addPage(
-      pw.Page(build: (_) => pw.Center(child: pw.Text('No entries yet.'))),
+      pw.Page(
+        theme: fonts.theme,
+        build: (_) => pw.Center(child: pw.Text('No entries yet.')),
+      ),
     );
   }
   return doc.save();

@@ -8,10 +8,10 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](https://www.android.com)
-[![Version](https://img.shields.io/badge/version-1.1.0-B0542C)](https://github.com/sourabh1607/private-diary/releases/tag/v1.1.0)
+[![Version](https://img.shields.io/badge/version-1.2.0-B0542C)](https://github.com/sourabh1607/private-diary/releases/tag/v1.2.0)
 [![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](#license)
 
-### [⬇ Download the APK](https://github.com/sourabh1607/private-diary/releases/download/v1.1.0/private-diary-v1.1.0.apk) &nbsp;·&nbsp; [▶ Watch the tutorial video](https://github.com/sourabh1607/private-diary/releases/download/v1.1.0/private-diary-tutorial.mp4)
+### [⬇ Download the APK](https://github.com/sourabh1607/private-diary/releases/download/v1.2.0/private-diary-v1.2.0.apk) &nbsp;·&nbsp; [▶ Watch the tutorial video](https://github.com/sourabh1607/private-diary/releases/download/v1.1.0/private-diary-tutorial.mp4)
 
 </div>
 
@@ -46,7 +46,7 @@ Private Diary is a personal project by [Sourabh Kumar](https://github.com/sourab
 
 ## Download and install
 
-**[Download Private Diary v1.1.0 APK](https://github.com/sourabh1607/private-diary/releases/download/v1.1.0/private-diary-v1.1.0.apk)** (62 MB, Android 7.0+)
+**[Download Private Diary v1.2.0 APK](https://github.com/sourabh1607/private-diary/releases/download/v1.2.0/private-diary-v1.2.0.apk)** (62 MB, Android 7.0+)
 
 1. Download the APK to your phone.
 2. Open it from Files/Downloads and allow installation from that source when Android asks ("Install unknown apps") — standard for apps installed outside the Play Store.
