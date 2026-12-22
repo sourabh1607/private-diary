@@ -1,0 +1,7 @@
+First public release of Private Diary.
+
+• Offline journal with PIN and optional biometric lock
+• Block editor — photos sit exactly between paragraphs
+• Mood, tags, search, and a mood calendar
+• Export to TXT or PDF with full-colour emoji
+• Manual backup ZIP to your own Drive or Files — no account, no ads, no internet permission

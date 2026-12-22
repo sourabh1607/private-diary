@@ -9,7 +9,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](https://www.android.com)
 [![Version](https://img.shields.io/badge/version-1.3.0-B0542C)](https://github.com/sourabh1607/private-diary/releases/tag/v1.3.0)
-[![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](#license)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 ### [⬇ Download the APK](https://github.com/sourabh1607/private-diary/releases/download/v1.3.0/private-diary-v1.3.0.apk) &nbsp;·&nbsp; [▶ Watch the tutorial video](https://github.com/sourabh1607/private-diary/releases/download/v1.1.0/private-diary-tutorial.mp4)
 
@@ -151,4 +151,4 @@ Release signing reads `signing/key.properties` if present (`storeFile`, `storePa
 
 ## License
 
-All rights reserved. This repository is published for portfolio and evaluation purposes; no license is granted for redistribution or commercial use.
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Sourabh Kumar.

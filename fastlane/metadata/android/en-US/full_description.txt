@@ -1,0 +1,33 @@
+Private Diary is a calm, offline journal that stays entirely on your phone.
+
+No ads. No account. No internet permission. Your entries never leave your device unless you export or back them up yourself.
+
+WRITE THE WAY YOU THINK
+• Block editor: place photos exactly between paragraphs, reorder blocks
+• Headings, quotes, bold and italic text blocks
+• Mood and tags on every entry
+• Favourite, pin, archive, and a trash you can restore from
+
+FIND ANY DAY AGAIN
+• Instant search across titles, text, and tags
+• Filters for favourites, archived entries, tags, and moods
+• Calendar view with mood markers — tap a day to revisit it
+
+PRIVATE BY DESIGN
+• PIN lock on launch and when returning to the app
+• Optional fingerprint/face unlock
+• Wrong-PIN delays to slow down guessing
+• No analytics, no tracking, no third-party SDKs
+
+YOUR WORDS, YOUR FILES
+• Export entries as TXT or as a beautifully typeset PDF diary book, with full-colour emoji and photos in place
+• Back up everything (entries + photos) to a single ZIP file that you save to your own Google Drive folder or Files — no sign-in inside the app
+• Restore on a new phone with a preview before anything is imported, duplicate detection, and safe merging that never deletes entries
+
+MADE TO FEEL LIKE PAPER
+• Warm paper, dark, and eye-comfort sepia themes
+• Clean typography, generous spacing, nothing shouting for attention
+
+Private Diary works completely offline — on a flight, in the mountains, anywhere. It asks for no account because your diary is nobody else's business.
+
+Note: there is no PIN recovery, because no copy of your data exists outside your phone. Keep a backup ZIP somewhere safe.
