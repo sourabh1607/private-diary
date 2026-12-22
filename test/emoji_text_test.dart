@@ -54,4 +54,16 @@ void main() {
   test('empty string', () {
     expect(splitPdfText(''), isEmpty);
   });
+
+  test('clusters: adjacent emoji are separate segments', () {
+    expect(splitPdfTextClusters('❤️❤️❤️ done'),
+        [e('❤️'), e('❤️'), e('❤️'), n(' done')]);
+    expect(splitPdfTextClusters('a👍🏽🇮🇳1️⃣b'),
+        [n('a'), e('👍🏽'), e('🇮🇳'), e('1️⃣'), n('b')]);
+  });
+
+  test('clusters: ZWJ family remains a single segment', () {
+    const family = '👨‍👩‍👧‍👦';
+    expect(splitPdfTextClusters('$family$family'), [e(family), e(family)]);
+  });
 }

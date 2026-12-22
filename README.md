@@ -8,10 +8,10 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](https://www.android.com)
-[![Version](https://img.shields.io/badge/version-1.2.0-B0542C)](https://github.com/sourabh1607/private-diary/releases/tag/v1.2.0)
+[![Version](https://img.shields.io/badge/version-1.3.0-B0542C)](https://github.com/sourabh1607/private-diary/releases/tag/v1.3.0)
 [![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](#license)
 
-### [⬇ Download the APK](https://github.com/sourabh1607/private-diary/releases/download/v1.2.0/private-diary-v1.2.0.apk) &nbsp;·&nbsp; [▶ Watch the tutorial video](https://github.com/sourabh1607/private-diary/releases/download/v1.1.0/private-diary-tutorial.mp4)
+### [⬇ Download the APK](https://github.com/sourabh1607/private-diary/releases/download/v1.3.0/private-diary-v1.3.0.apk) &nbsp;·&nbsp; [▶ Watch the tutorial video](https://github.com/sourabh1607/private-diary/releases/download/v1.1.0/private-diary-tutorial.mp4)
 
 </div>
 
@@ -40,13 +40,13 @@ Private Diary is a personal project by [Sourabh Kumar](https://github.com/sourab
 - **Search and filters** — full-text search across title, body, and tags; filter by favourites, archived, tag, or mood.
 - **Calendar** — month view with entry/mood markers; tap a day to see its entries.
 - **Themes** — warm paper (light), dark, and eye-comfort sepia.
-- **Export** — all entries as plain text (TXT), or a diary-book PDF (A4, photos in place, page numbers); single entries export as TXT/PDF too.
+- **Export** — all entries as plain text (TXT), or a diary-book PDF (A4, photos in place, page numbers, full-colour emoji rendered with the device emoji font, Devanagari support); single entries export as TXT/PDF too.
 - **Manual backup** — one dated ZIP containing entries and photos, saved through Android's system save dialog to Google Drive or Files, or shared through the share sheet.
 - **Preview-first restore** — import shows entry/photo counts, date range, and duplicates before anything is written; merging is by entry ID, the newer version wins, and existing entries are never deleted.
 
 ## Download and install
 
-**[Download Private Diary v1.2.0 APK](https://github.com/sourabh1607/private-diary/releases/download/v1.2.0/private-diary-v1.2.0.apk)** (62 MB, Android 7.0+)
+**[Download Private Diary v1.3.0 APK](https://github.com/sourabh1607/private-diary/releases/download/v1.3.0/private-diary-v1.3.0.apk)** (62 MB, Android 7.0+)
 
 1. Download the APK to your phone.
 2. Open it from Files/Downloads and allow installation from that source when Android asks ("Install unknown apps") — standard for apps installed outside the Play Store.
@@ -142,7 +142,7 @@ Release signing reads `signing/key.properties` if present (`storeFile`, `storePa
 - **Manual backup** — backup is user-initiated rather than automatic sync, by design: it keeps the app account-free and offline. Saving a backup ZIP regularly is recommended.
 - **Readable backup files** — the backup ZIP and TXT/PDF exports are standard readable files and are not additionally encrypted. Store them in a private folder and do not share their links.
 - **Database encryption** — entries are stored in SQLite behind the PIN lock; the database file itself is not additionally encrypted in this version. Encrypted storage (SQLCipher) is on the roadmap.
-- **PDF typography** — the PDF export uses a built-in font; emoji and some scripts may not render in PDF. TXT and ZIP exports preserve content exactly.
+- **PDF typography** — PDF export embeds Unicode fonts and renders emoji in colour using the device emoji font; scripts beyond Latin and Devanagari may fall back to a monochrome emoji font. TXT and ZIP exports preserve content exactly.
 - **Planned** — encrypted local storage, encrypted backup option, reminders, and voice/video notes.
 
 ## Author

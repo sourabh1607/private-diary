@@ -66,14 +66,24 @@ const _vs16 = 0xFE0F;
 const _vs15 = 0xFE0E;
 
 /// Splits [input] into merged runs of normal / Devanagari / emoji text.
-List<PdfTextSegment> splitPdfText(String input) {
+List<PdfTextSegment> splitPdfText(String input) => _split(input, true);
+
+/// Like [splitPdfText] but every emoji segment is a single grapheme
+/// cluster (ZWJ sequence, flag, keycap…), so each can be rendered to
+/// its own image and lines can wrap between adjacent emoji.
+List<PdfTextSegment> splitPdfTextClusters(String input) =>
+    _split(input, false);
+
+List<PdfTextSegment> _split(String input, bool mergeEmoji) {
   final runes = input.runes.toList();
   final segments = <PdfTextSegment>[];
 
   void add(List<int> cluster, PdfTextKind kind) {
     if (cluster.isEmpty) return;
     final text = String.fromCharCodes(cluster);
-    if (segments.isNotEmpty && segments.last.kind == kind) {
+    if (segments.isNotEmpty &&
+        segments.last.kind == kind &&
+        (mergeEmoji || kind != PdfTextKind.emoji)) {
       segments[segments.length - 1] =
           PdfTextSegment(segments.last.text + text, kind);
     } else {

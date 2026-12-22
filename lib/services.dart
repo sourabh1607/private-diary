@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'emoji_image.dart';
 import 'emoji_text.dart';
 import 'models.dart';
 
@@ -265,63 +266,146 @@ String _pdfDisplayText(PdfTextSegment seg) {
   return seg.text;
 }
 
-pw.Widget _pdfRich(String text, pw.TextStyle style, _PdfFonts fonts) {
+/// RichText with colour emoji: each emoji cluster is embedded as an
+/// inline PNG rendered by the device text engine (see emoji_image.dart),
+/// sized to the surrounding font. Clusters that fail to render fall
+/// back to the monochrome emoji font. Devanagari runs use the
+/// Devanagari font; bold/italic/colour come from [style].
+pw.Widget _pdfRich(String text, pw.TextStyle style, _PdfFonts fonts,
+    Map<String, EmojiImage> emojiImages) {
   final bold = style.fontWeight == pw.FontWeight.bold;
+  final fontSize = style.fontSize ?? 12;
+  // Rendered PNG includes ~13% transparent padding, so this height puts
+  // the visible glyph at roughly the text size; baseline drops it onto
+  // the text baseline instead of sitting on top of it.
+  final emojiHeight = fontSize * 1.18;
   return pw.RichText(
     text: pw.TextSpan(
       style: style,
       children: [
-        for (final seg in splitPdfText(text))
-          pw.TextSpan(
-            text: _pdfDisplayText(seg),
-            style: switch (seg.kind) {
-              PdfTextKind.emoji => style.copyWith(font: fonts.emoji),
-              PdfTextKind.devanagari => style.copyWith(
-                  font: bold ? fonts.devanagariBold : fonts.devanagari),
-              PdfTextKind.normal => style,
-            },
-          ),
+        for (final seg in splitPdfTextClusters(text))
+          if (seg.kind == PdfTextKind.emoji &&
+              emojiImages.containsKey(seg.text))
+            pw.WidgetSpan(
+              baseline: -fontSize * 0.16,
+              child: pw.Image(
+                pw.MemoryImage(emojiImages[seg.text]!.pngBytes),
+                width: emojiHeight * emojiImages[seg.text]!.aspectRatio,
+                height: emojiHeight,
+              ),
+            )
+          else
+            pw.TextSpan(
+              text: _pdfDisplayText(seg),
+              style: switch (seg.kind) {
+                PdfTextKind.emoji => style.copyWith(font: fonts.emoji),
+                PdfTextKind.devanagari => style.copyWith(
+                    font: bold ? fonts.devanagariBold : fonts.devanagari),
+                PdfTextKind.normal => style,
+              },
+            ),
       ],
     ),
   );
+}
+
+/// Render every distinct emoji cluster used by [entries] once.
+Future<Map<String, EmojiImage>> _renderEntryEmoji(
+    List<Entry> entries) async {
+  final clusters = <String>{};
+  void collect(String text) {
+    for (final seg in splitPdfTextClusters(text)) {
+      if (seg.kind == PdfTextKind.emoji) clusters.add(seg.text);
+    }
+  }
+
+  for (final e in entries) {
+    collect(e.title);
+    collect(e.mood);
+    collect(e.tags.join(', '));
+    for (final b in e.blocks) {
+      if (!b.isImage) collect(b.text);
+    }
+  }
+  final images = <String, EmojiImage>{};
+  for (final cluster in clusters) {
+    final img = await renderEmojiImage(cluster);
+    if (img != null) images[cluster] = img;
+  }
+  return images;
 }
 
 Future<Uint8List> buildPdfBytes(List<Entry> entries,
     {Directory? docsDirectory}) async {
   final dir = docsDirectory ?? await docsDir();
   final fonts = await _loadPdfFonts();
+  final emojiImages = await _renderEntryEmoji(entries);
   final doc = pw.Document(title: 'Private Diary');
   final sorted = [...entries]..sort((a, b) => a.date.compareTo(b.date));
 
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
   for (final e in sorted) {
-    final meta = [
-      fmtDateTime(e.date),
-      if (e.mood.isNotEmpty) e.mood,
-      if (e.tags.isNotEmpty) e.tags.join(', '),
-    ].join('   ·   ');
+    String two(int n) => n.toString().padLeft(2, '0');
     final widgets = <pw.Widget>[
-      pw.Text(
-        'PRIVATE DIARY',
-        style: pw.TextStyle(
-          fontSize: 8.5,
-          letterSpacing: 2.2,
-          color: PdfColors.grey600,
-          fontWeight: pw.FontWeight.bold,
-        ),
+      // Date row: large day number + month/year on the left, mood
+      // emoji large at the top-right. No brand header.
+      pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.end,
+        children: [
+          pw.RichText(
+            text: pw.TextSpan(children: [
+              pw.TextSpan(
+                text: '${e.date.day} ',
+                style: const pw.TextStyle(
+                    fontSize: 28, color: PdfColors.grey900),
+              ),
+              pw.TextSpan(
+                text: '${months[e.date.month - 1]} ${e.date.year}',
+                style: const pw.TextStyle(
+                    fontSize: 16, color: PdfColors.grey600),
+              ),
+              pw.TextSpan(
+                text: '  ·  ${two(e.date.hour)}:${two(e.date.minute)}',
+                style: const pw.TextStyle(
+                    fontSize: 12, color: PdfColors.grey500),
+              ),
+            ]),
+          ),
+          pw.Spacer(),
+          if (e.mood.isNotEmpty)
+            _pdfRich(
+              e.mood,
+              const pw.TextStyle(fontSize: 28),
+              fonts,
+              emojiImages,
+            ),
+        ],
       ),
-      pw.SizedBox(height: 14),
+      pw.Divider(height: 24, thickness: 0.7, color: PdfColors.grey300),
       _pdfRich(
         e.title.isEmpty ? 'Untitled' : e.title,
-        pw.TextStyle(fontSize: 26, fontWeight: pw.FontWeight.bold, height: 1.15),
+        const pw.TextStyle(
+          fontSize: 20,
+          fontWeight: pw.FontWeight.bold,
+          height: 1.25,
+          color: PdfColors.grey900,
+        ),
         fonts,
+        emojiImages,
       ),
-      pw.SizedBox(height: 6),
-      _pdfRich(
-        meta,
-        const pw.TextStyle(fontSize: 10.5, color: PdfColors.grey700),
-        fonts,
-      ),
-      pw.Divider(height: 26, thickness: 0.8, color: PdfColors.grey400),
+      if (e.tags.isNotEmpty) ...[
+        pw.SizedBox(height: 5),
+        _pdfRich(
+          e.tags.join('  ·  '),
+          const pw.TextStyle(fontSize: 10.5, color: PdfColors.grey500),
+          fonts,
+          emojiImages,
+        ),
+      ],
+      pw.SizedBox(height: 14),
     ];
     for (final block in e.blocks) {
       if (block.isImage) {
@@ -338,10 +422,10 @@ Future<Uint8List> buildPdfBytes(List<Entry> entries,
                   verticalRadius: 8,
                   child: pw.Image(
                     pw.MemoryImage(await f.readAsBytes()),
-                    // Full content width (A4 595pt - 2x48pt margins),
+                    // Full content width (A4 595pt - 2x68pt margins),
                     // aspect preserved, capped so a tall portrait photo
                     // cannot swallow the whole page.
-                    width: 499,
+                    width: 459,
                     height: 430,
                     fit: pw.BoxFit.contain,
                   ),
@@ -360,25 +444,27 @@ Future<Uint8List> buildPdfBytes(List<Entry> entries,
       } else if (block.text.trim().isNotEmpty) {
         final style = switch (block.style) {
           'heading' => pw.TextStyle(
-            fontSize: 17,
-            height: 1.3,
+            fontSize: 16,
+            height: 1.4,
+            color: PdfColors.grey800,
             fontWeight: pw.FontWeight.bold,
             fontStyle: block.italic ? pw.FontStyle.italic : pw.FontStyle.normal,
           ),
           'quote' => const pw.TextStyle(
-            fontSize: 12.5,
-            height: 1.55,
+            fontSize: 13.5,
+            height: 1.8,
             fontStyle: pw.FontStyle.italic,
-            color: PdfColors.grey800,
+            color: PdfColors.grey700,
           ),
           _ => pw.TextStyle(
-            fontSize: 12.5,
-            height: 1.55,
+            fontSize: 13.5,
+            height: 1.85,
+            color: PdfColors.grey700,
             fontWeight: block.bold ? pw.FontWeight.bold : pw.FontWeight.normal,
             fontStyle: block.italic ? pw.FontStyle.italic : pw.FontStyle.normal,
           ),
         };
-        final text = _pdfRich(block.text.trim(), style, fonts);
+        final text = _pdfRich(block.text.trim(), style, fonts, emojiImages);
         widgets.add(
           block.style == 'quote'
               ? pw.Container(
@@ -402,15 +488,20 @@ Future<Uint8List> buildPdfBytes(List<Entry> entries,
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.fromLTRB(48, 48, 48, 54),
+        margin: const pw.EdgeInsets.fromLTRB(68, 56, 68, 54),
         theme: fonts.theme,
-        footer: (ctx) => pw.Align(
-          alignment: pw.Alignment.center,
-          child: pw.Text(
-            '${ctx.pageNumber} / ${ctx.pagesCount}',
-            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
-          ),
-        ),
+        // Discreet page numbers only when the export spans multiple
+        // pages or entries; a single-entry page stays clean.
+        footer: (ctx) => (sorted.length == 1 && ctx.pagesCount == 1)
+            ? pw.SizedBox()
+            : pw.Align(
+                alignment: pw.Alignment.center,
+                child: pw.Text(
+                  '${ctx.pageNumber} / ${ctx.pagesCount}',
+                  style: const pw.TextStyle(
+                      fontSize: 9, color: PdfColors.grey500),
+                ),
+              ),
         build: (_) => widgets,
       ),
     );
