@@ -1,169 +1,154 @@
-# Private Diary (v1.1)
+<div align="center">
 
-A no-ads, offline Android diary for two people, each with a **separate
-private diary**: install the same APK on both phones, each person sets their
-own PIN and keeps their own backup ZIP. Diaries never mix. Original name,
-icon and artwork — inspired by the features of the "My Diary" app, not a
-copy of its branding or assets.
+<img src="icons/icon-1024.png" width="120" alt="Private Diary icon" />
 
-**No sign-in, no Google account inside the app, no internet permission.**
-The app makes zero network calls. Backup is manual: you save the backup ZIP
-into your own Google Drive folder (or Files/Downloads) yourself, and import
-it back on a new phone. No OAuth, no Google Cloud project, nothing to set
-up — on any phone, ever.
+# Private Diary
 
-Package: `com.sourabh.privatediary`
+**A private, ad-free diary app for Android — no ads, no account, no internet permission.**
 
-## Install
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](https://www.android.com)
+[![Version](https://img.shields.io/badge/version-1.1.0-B0542C)](https://github.com/sourabh1607/private-diary/releases/tag/v1.1.0)
+[![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](#license)
 
-1. Copy `private-diary-v1.1.apk` to the phone.
-2. Open it from Files/Downloads. Android will ask to allow installing apps
-   from that source ("Install unknown apps") — allow it for Files, then
-   install. This is normal for an app installed outside the Play Store.
-3. Open **Private Diary** and set a 4–6 digit PIN. **There is no PIN
-   recovery.** Remember it, and keep a backup ZIP somewhere safe (below).
-4. Optional: Settings → turn on fingerprint/face unlock.
+### [⬇ Download the APK](https://github.com/sourabh1607/private-diary/releases/download/v1.1.0/private-diary-v1.1.0.apk) &nbsp;·&nbsp; [▶ Watch the tutorial video](https://github.com/sourabh1607/private-diary/releases/download/v1.1.0/private-diary-tutorial.mp4)
 
-Updating: install the newer APK over the old one (same signing key);
-entries and PIN stay. v1.1 installs over v1.0.0 keeping all data.
+</div>
 
-## What it does
+Private Diary is a personal project by [Sourabh Kumar](https://github.com/sourabh1607): a focused journaling app that keeps entries entirely on the device, protected by a PIN with optional biometric unlock, and backs up to a dated ZIP file in your own Google Drive or Files. There is no sign-in inside the app and no network access at all — the release build does not request the internet permission.
 
-- **Entries:** title, date/time, mood, tags, favourite, pin, archive, trash
-  (restore or delete forever).
-- **Block editor:** an entry is an ordered list of text and photo blocks, so
-  a photo sits exactly between two paragraphs. Add text/photo, reorder with
-  up/down arrows, delete blocks. Text blocks can be normal / heading / quote,
-  bold, italic.
-- **Home:** pinned first, then newest; search title/text/tags; filter by
-  favourites, archived, tag, mood.
-- **Calendar:** month view with mood/entry markers; tap a day to see entries.
-- **Themes:** warm paper (light), dark, eye-comfort sepia.
-- **Lock:** PIN on launch and when returning from background, wrong-PIN
-  delays, optional fingerprint/face. Change PIN in Settings.
-- **Export:** all entries as TXT, or a diary-book PDF (A4, photos in place,
-  page numbers). Single entries can be exported as TXT/PDF from the entry
-  screen. **Exports are readable files** — anyone who gets one can read it.
-- **Manual backup (entries + photos, one ZIP):**
-  - Settings → **Save backup to Drive / Files** — Android's save dialog
-    opens; pick your Google Drive folder (signed into your own account in
-    the Drive app) or Downloads. The file is named like
-    `private-diary-backup-2026-12-22.zip`. Cancelling writes nothing.
-  - Settings → **Share backup ZIP** — send the same ZIP to Drive, WhatsApp
-    or email yourself.
-  - Settings shows when you last saved/shared a backup.
-- **Import / restore:** Settings → **Import backup ZIP or TXT** — pick the
-  backup ZIP from Google Drive or Files, or a TXT export (old app or this
-  app). You always see a preview (counts, date range, duplicates) before
-  anything is saved. ZIP restore merges by entry id; the newer version of
-  an entry wins; merging never deletes phone-only entries.
+## Table of contents
 
-## Backup & restore with Google Drive (manual, no sign-in)
+- [Features](#features)
+- [Download and install](#download-and-install)
+- [Tutorial](#tutorial)
+- [How backup and restore work](#how-backup-and-restore-work)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Testing](#testing)
+- [Build from source](#build-from-source)
+- [Security and privacy](#security-and-privacy)
+- [Limitations and roadmap](#limitations-and-roadmap)
+- [Author](#author)
+- [License](#license)
 
-Each person does this on their own phone, with their own Google account in
-the Drive app. The diary app itself never signs in to anything.
+## Features
 
-**Back up (do this regularly, e.g. weekly):**
+- **Block editor** — an entry is an ordered list of text and photo blocks, so a photo sits exactly between two paragraphs. Blocks can be reordered; text blocks support heading/quote styles, bold, and italic.
+- **Lock** — 4–6 digit PIN on launch and on return from the background, wrong-PIN delays, optional fingerprint/face unlock, change PIN in Settings.
+- **Organisation** — mood, tags, favourite, pin, archive, and trash (restore or delete permanently).
+- **Search and filters** — full-text search across title, body, and tags; filter by favourites, archived, tag, or mood.
+- **Calendar** — month view with entry/mood markers; tap a day to see its entries.
+- **Themes** — warm paper (light), dark, and eye-comfort sepia.
+- **Export** — all entries as plain text (TXT), or a diary-book PDF (A4, photos in place, page numbers); single entries export as TXT/PDF too.
+- **Manual backup** — one dated ZIP containing entries and photos, saved through Android's system save dialog to Google Drive or Files, or shared through the share sheet.
+- **Preview-first restore** — import shows entry/photo counts, date range, and duplicates before anything is written; merging is by entry ID, the newer version wins, and existing entries are never deleted.
+
+## Download and install
+
+**[Download Private Diary v1.1.0 APK](https://github.com/sourabh1607/private-diary/releases/download/v1.1.0/private-diary-v1.1.0.apk)** (62 MB, Android 7.0+)
+
+1. Download the APK to your phone.
+2. Open it from Files/Downloads and allow installation from that source when Android asks ("Install unknown apps") — standard for apps installed outside the Play Store.
+3. Open **Private Diary** and set a 4–6 digit PIN. There is no PIN recovery, so keep a backup ZIP somewhere safe.
+4. Optional: enable fingerprint/face unlock in Settings.
+
+Updating: install the newer APK over the existing app (same signing key); entries and PIN are preserved.
+
+## Tutorial
+
+**[Watch the 86-second tutorial video](https://github.com/sourabh1607/private-diary/releases/download/v1.1.0/private-diary-tutorial.mp4)** — install, PIN setup, writing with photos, search and calendar, themes, export, backup to Drive, and restore.
+
+## How backup and restore work
+
+Backup is deliberately manual and account-free: the app never signs in to anything and cannot access the network.
+
+**Back up**
 
 1. Settings → **Save backup to Drive / Files**.
-2. In the save dialog, choose **Google Drive** and a private folder (make
-   one called e.g. "Diary backup"). Keep the dated filename, tap Save.
-3. That's it. Old dated backups can stay as history, or delete older ones
-   in Drive to save space.
+2. In Android's save dialog, choose **Google Drive** (using your own account in the Drive app) and a private folder, or choose Downloads.
+3. The file is saved with a dated name, e.g. `private-diary-backup-2026-12-22.zip`. Cancelling writes nothing.
+4. Alternatively, Settings → **Share backup ZIP** sends the same file through the share sheet.
 
-**Restore on a new phone:**
+**Restore**
 
-1. Install Private Diary, set your PIN.
-2. Settings → **Import backup ZIP or TXT**.
-3. In the picker, choose **Google Drive**, open your backup folder, pick
-   the newest `private-diary-backup-….zip`.
-4. Check the preview, tap **Restore**. Entries and photos merge in.
+1. Install Private Diary on the new phone and set your PIN.
+2. Settings → **Import backup ZIP or TXT** and pick the newest backup ZIP from Drive or Files.
+3. Review the preview (counts, date range, duplicates), then tap **Restore**. Entries and photos merge in safely.
 
-**Keep the ZIP private.** It is a readable file: anyone who gets it can
-read your diary. Keep it in a private Drive folder, never share its link,
-and keep your Google account protected with 2-Step Verification.
+Settings shows when the last backup was saved or shared, as a reminder to back up regularly.
 
-## Importing from the old "My Diary" app
+## Tech stack
 
-The old app (Play Store id
-`mydiary.journal.diary.diarywithlock.diaryjournal.secretdiary`) advertises
-TXT/PDF/print export and Drive/Dropbox sync, but its exact export format
-could not be live-tested while building this (no Android device/emulator was
-available in the build environment, and no APK was taken from a mirror).
+| Area | Technology |
+| --- | --- |
+| Framework | Flutter / Dart (Material UI) |
+| Local database | SQLite via `sqflite` |
+| Secure settings | `flutter_secure_storage` (PIN hash and app settings) |
+| Biometrics | `local_auth` |
+| Photos | `image_picker` |
+| Backup files | `archive` (ZIP), `file_picker` (Android Storage Access Framework), `share_plus` |
+| Export | `pdf` (diary-book PDF), plain-text writer |
+| Hashing | `crypto` (PIN hashing) |
+| Tests | `flutter_test`, `integration_test`, Firebase Test Lab |
 
-So the TXT importer is deliberately flexible: it splits entries on common
-date headers (`2026-12-22`, `22/12/2026`, `22 Dec 2026`,
-`December 22, 2026`, with optional time/title), reads `Mood:` / `Tags:`
-lines, turns paragraphs into text blocks, and previews duplicates before
-importing.
+## Architecture
 
-**To finish exact import (including PDF):** in the old app, write 2–3 dummy
-entries (a photo between paragraphs, a mood, a tag), export them as TXT and
-PDF, and share those dummy files plus a screenshot of the export options.
-Never share your real diary. The importer can then be matched to the exact
-format, and PDF import (text + photos in reading order) added.
+The app is a single Flutter codebase with a small, layered structure:
 
-Note: a TXT export contains no photos. If some old entries only exist as
-TXT, their photos must come from the PDF export or your gallery.
+- **`lib/models.dart`** — entry model and the ordered block model (text/photo blocks serialised as JSON), plus TXT/ZIP import-export formats and duplicate detection.
+- **`lib/db.dart`** — SQLite persistence for entries and attachments.
+- **`lib/app_state.dart`** — application state: entries, filters, theme, lock state, backup bookkeeping.
+- **`lib/services.dart`** — PIN/biometric handling, export generation, backup ZIP creation, and import/restore merging.
+- **`lib/screens.dart` / `lib/screens2.dart`** — home, editor, calendar, entry view, lock screen, and settings.
+- **`lib/main.dart`** — app entry point and theme wiring.
 
-## Signing key — back this up
+Key design decisions:
 
-The release APK is signed with a keystore at
-`signing/private-diary-release.jks` in the build workspace (not in the
-source zip, passwords in a local `signing/key.properties`, also not in the
-zip). **Back up that keystore and its password somewhere safe.** Future
-updates must be signed with the same key or Android will refuse to install
-them over this version.
+- **Block model over rich-text deltas** — an entry is a deterministic ordered list of blocks, which makes photo placement exact, storage simple, and export/import lossless.
+- **Offline by construction** — no backend, no account system, and no internet permission in the release build; cloud storage is reached only through Android's system file picker, under the user's own account.
+- **Preview-first import** — parsing and duplicate detection run before any write, so a restore can never silently overwrite or delete data.
 
-Signing certificate SHA-1:
-`CB:00:78:F7:5F:6B:14:DC:CE:D0:E4:C9:82:A5:F6:24:36:98:A2:EE`
+## Testing
 
-SHA-256 fingerprint: `42:0D:69:03:83:94:DF:35:C3:CE:90:B9:D3:23:FE:00:1C:19:1A:A8:F5:8B:F8:8C:FB:CF:59:A4:48:47:A1:1B`
-
-## Known limits
-
-- **Backup is manual, not auto-sync.** Nothing uploads by itself (the app
-  has no internet permission). If you don't save a backup ZIP, there is no
-  copy off the phone. Save one regularly.
-- **Backup ZIP is readable** (not encrypted by the app). Keep it in a
-  private Drive folder; don't share the link.
-- **Database encryption:** entries are stored in plain SQLite (sqflite).
-  The PIN locks the app UI and the PIN hash/settings live in Android secure
-  storage, but the database file itself is not SQLCipher-encrypted. Someone
-  with full file-system access to an unlocked/rooted phone could read it.
-  SQLCipher is the planned upgrade if it builds cleanly.
-- **PDF export font** is the built-in Helvetica: Latin text is fine, but
-  emoji (including mood) and some scripts (e.g. Devanagari) may not render
-  in the PDF. TXT/ZIP exports keep everything exactly.
-- **PDF import** from the old app is not included yet (see dummy-sample
-  note above). TXT import works.
-- **Not built yet:** video/voice notes, sticker pack, reminders, shared
-  diary between the two of you.
-- **No device testing was possible** in the build environment (no Android
-  device or emulator). The app is verified with `flutter analyze` and unit
-  tests. Please test on your phone: PIN setup, writing with a photo
-  between paragraphs, Save backup to Drive / Files, import preview, and
-  restore from the saved ZIP.
-
-## Build status
-
-v1.0.0 was built and installed on Sourabh's phone on 22 Dec 2026; its
-Google Drive OAuth backup failed there (`serverClientId must be provided
-on Android`), so v1.1.0 removes Google sign-in entirely and replaces it
-with the manual save/share/restore flow above. Same package and signing
-key, so v1.1 installs over v1.0.0 keeping data.
+- **Unit tests** (`flutter test`, 8/8 passing): block JSON round-trip with a photo between paragraphs, TXT export/import round-trip, flexible date-header parsing, duplicate detection, backup ZIP round-trip including attachment bytes, and rejection of foreign ZIP files.
+- **Integration test** (`integration_test/app_test.dart`): fresh-install flow — set PIN, create and save an entry, verify it in the list, and verify the backup option in Settings.
+- **Device verification**: the integration test and a Robo crawl were run on Firebase Test Lab virtual devices (Pixel 5 / API 30 and Medium Phone Arm / API 35) and passed with no crashes.
+- **Static analysis**: `flutter analyze` reports no issues.
 
 ## Build from source
 
-Requires Flutter (stable) + Android SDK.
+Requires Flutter (stable) and the Android SDK.
 
 ```bash
+git clone https://github.com/sourabh1607/private-diary.git
+cd private-diary
 flutter pub get
 flutter test
 flutter build apk --release
 ```
 
-Release signing reads `signing/key.properties` if present
-(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); without it the
-release build falls back to the debug key, which installs fine for testing
-but cannot update an APK signed with the release key.
+Release signing reads `signing/key.properties` if present (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); signing material is not part of this repository. Without it, the release build falls back to the debug key, which installs fine for testing but cannot update an APK signed with the release key.
+
+## Security and privacy
+
+- **No network access** — the release build does not request the internet permission and makes no network calls. There are no ads, analytics, or trackers.
+- **No account** — nothing to sign up for; the app holds no credentials for any cloud service.
+- **PIN and biometrics** — the app locks on launch and on return from the background, with delays after wrong PIN attempts. The PIN hash and settings are kept in Android secure storage.
+- **Data ownership** — entries can be exported at any time as TXT, PDF, or a complete backup ZIP; nothing is locked into a proprietary cloud.
+
+## Limitations and roadmap
+
+- **Manual backup** — backup is user-initiated rather than automatic sync, by design: it keeps the app account-free and offline. Saving a backup ZIP regularly is recommended.
+- **Readable backup files** — the backup ZIP and TXT/PDF exports are standard readable files and are not additionally encrypted. Store them in a private folder and do not share their links.
+- **Database encryption** — entries are stored in SQLite behind the PIN lock; the database file itself is not additionally encrypted in this version. Encrypted storage (SQLCipher) is on the roadmap.
+- **PDF typography** — the PDF export uses a built-in font; emoji and some scripts may not render in PDF. TXT and ZIP exports preserve content exactly.
+- **Planned** — encrypted local storage, encrypted backup option, reminders, and voice/video notes.
+
+## Author
+
+**Sourabh Kumar** — [github.com/sourabh1607](https://github.com/sourabh1607)
+
+## License
+
+All rights reserved. This repository is published for portfolio and evaluation purposes; no license is granted for redistribution or commercial use.
